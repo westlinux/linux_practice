@@ -62,6 +62,10 @@ systemctl list-timer
 systemctl status backup-sync.timer
 journalctl -u backup-sync.service
 
+##Pro tip: verify that the timer is scheduled:
+systemd-analyze calendar "Mon..Fri *-*-* 02:00:00"
+
+
 
 
 
