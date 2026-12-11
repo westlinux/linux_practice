@@ -1,0 +1,68 @@
+#Prepare an executable script in /usr/local/bin called "backup.sh"
+
+chmod +x /usr/local/bin/backup-sync.sh
+
+#Create a custom service
+
+touch /etc/systemd/system/backup-sync.service
+chmod 644 /etc/systemd/system/backup-sync.service
+
+#Write the Unit Configuration
+
+vi /etc/systemd/system/backup-sync.service
+
+[Unit]
+Description=Daily Backup Synchronization Service
+Documentation=https://wiki.internal.mil/docs/backup-sync
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=backupuser
+Group=backupuser
+ExecStart=/usr/local/bin/backup-sync.sh
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=30
+
+[Install]
+WantedBy=multi-user.target
+
+#Reload and start the service
+systemctl daemon-reload
+systemctl start backup-sync.service
+
+#Create the systemd timer to run Monday through Friday at 0200 AM EST
+
+[Unit]
+Description=Trigger Backup Sync Service Monday through Friday
+Documentation=https://wiki.internal.mil/docs/backup-sync
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 02:00:00
+Persistent=true
+Unit=backup-sync.service
+
+[Install]
+WantedBy=timers.target
+
+# 1. Reload the systemd daemon to register the new timer file
+sudo systemctl daemon-reload
+
+# 2. Stop and disable the direct service if it was previously set to boot on startup
+sudo systemctl stop backup-sync.service
+sudo systemctl disable backup-sync.service
+
+# 3. Enable and start the timer unit
+sudo systemctl enable --now backup-sync.timer
+
+# 4. Verify: 
+systemctl list-timer
+systemctl status backup-sync.timer
+journalctl -u backup-sync.service
+
+
+
+
+
