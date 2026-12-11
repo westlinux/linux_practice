@@ -1,0 +1,13 @@
+# View the current boot target
+systemctl get-default
+
+# View Target Options
+systemctl list-units --type=target
+
+# Set the desired target
+
+# Ex 1 
+systemctl set-default multi-user.target
+
+# Ex 2
+systemctl set-default graphical.target
